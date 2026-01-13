@@ -69,4 +69,17 @@ public class BeerService {
         }
         throw new BeerStockExceededException(id, quantityToIncrement);
     }
+
+    public BeerDTO decrement(Long id, Integer quantityToDecrement) throws BeerNotFoundException, BeerStockExceededException {
+        Beer beerToDecrement = verifyIfExists(id);
+        int quantityAfterDecrement = beerToDecrement.getQuantity() - quantityToDecrement;
+        
+        if (quantityAfterDecrement < 0) {
+            throw new BeerStockExceededException(id, quantityToDecrement);
+        }
+        
+        beerToDecrement.setQuantity(quantityAfterDecrement);
+        Beer decrementedBeerStock = beerRepository.save(beerToDecrement);
+        return beerMapper.toDTO(decrementedBeerStock);
+    }
 }
